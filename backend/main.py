@@ -4,6 +4,7 @@ from backend.routes.upload import router as upload_router
 from backend.routes.dataset import router as dataset_router
 from backend.routes.analysis import router as analysis_router
 from backend.routes.charts import router as charts_router
+from backend.routes.insights import router as insights_router
 
 app = FastAPI(
     title="DataMind-AI API",
@@ -15,6 +16,7 @@ app.include_router(upload_router)
 app.include_router(dataset_router)
 app.include_router(analysis_router)
 app.include_router(charts_router)
+app.include_router(insights_router)
 
 
 @app.get("/")
