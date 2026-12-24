@@ -6,11 +6,23 @@ from backend.routes.analysis import router as analysis_router
 from backend.routes.charts import router as charts_router
 from backend.routes.insights import router as insights_router
 from backend.routes.chat import router as chat_router
+from fastapi.middleware.cors import CORSMiddleware
 
 app = FastAPI(
     title="DataMind-AI API",
     description="AI-Powered Automated Data Analysis Platform",
     version="1.0.0"
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "http://localhost:5173",
+        "http://127.0.0.1:5173"
+    ],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
 app.include_router(upload_router)
