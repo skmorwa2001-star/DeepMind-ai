@@ -1,0 +1,33 @@
+import axios from "axios";
+import type { DatasetUploadResponse } from "../types";
+import type { DatasetPreview } from "../types";
+
+const api = axios.create({
+  baseURL: "http://127.0.0.1:8000",
+});
+
+export const uploadDataset = async (
+  file: File
+): Promise<DatasetUploadResponse> => {
+  const formData = new FormData();
+  formData.append("file", file);
+
+  const response = await api.post<DatasetUploadResponse>(
+    "/upload/",
+    formData
+  );
+
+  return response.data;
+};
+
+export const getDatasetPreview = async (
+  datasetId: string
+): Promise<DatasetPreview> => {
+  const response = await api.get<DatasetPreview>(
+    `/dataset/${datasetId}`
+  );
+
+  return response.data;
+};
+
+export default api;
