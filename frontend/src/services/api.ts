@@ -1,8 +1,12 @@
 import axios from "axios";
-import type { DatasetUploadResponse } from "../types";
-import type { DatasetPreview } from "../types";
-import type { DatasetAnalysis } from "../types";
-import type { ChartResponse } from "../types";
+
+import type {
+  DatasetUploadResponse,
+  DatasetPreview,
+  DatasetAnalysis,
+  ChartResponse,
+  InsightsResponse,
+} from "../types";
 
 const api = axios.create({
   baseURL: "http://127.0.0.1:8000",
@@ -51,5 +55,17 @@ export const getDatasetCharts = async (
 
   return response.data;
 };
+
+
+export const getDatasetInsights = async (
+  datasetId: string
+): Promise<InsightsResponse> => {
+  const response = await api.get<InsightsResponse>(
+    `/insights/${datasetId}`
+  );
+
+  return response.data;
+};
+
 
 export default api;

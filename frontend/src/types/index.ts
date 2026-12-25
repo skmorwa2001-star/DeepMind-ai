@@ -57,3 +57,10 @@ export interface ChartResponse {
   total_charts: number;
   charts: ChartItem[];
 }
+
+
+export interface InsightsResponse {
+  dataset_id: string;
+  filename: string;
+  ai_insights: string;
+}

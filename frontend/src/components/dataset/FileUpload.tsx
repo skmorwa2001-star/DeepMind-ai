@@ -3,6 +3,7 @@ import { useState } from "react";
 import type { ChangeEvent } from "react";
 import { UploadCloud, FileSpreadsheet } from "lucide-react";
 
+
 import {
   uploadDataset,
   getDatasetPreview,
@@ -13,6 +14,7 @@ import {
 import DataTable from "./DataTable";
 import AnalysisSummary from "../analysis/AnalysisSummary";
 import Charts from "../analysis/Charts";
+import Insights from "../ai/Insights";
 
 import type {
   DatasetUploadResponse,
@@ -221,6 +223,10 @@ const FileUpload = () => {
           <Charts chartData={chartData} />
 
         </div>
+      )}
+
+      {result && (
+        <Insights datasetId={result.dataset_id} />
       )}
 
     </div>
