@@ -5,6 +5,7 @@ import type {
   DatasetPreview,
   DatasetAnalysis,
   ChartResponse,
+  ChatResponse,
   InsightsResponse,
 } from "../types";
 
@@ -66,6 +67,20 @@ export const getDatasetInsights = async (
 
   return response.data;
 };
+
+
+export const sendChatMessage = async (
+  datasetId: string,
+  question: string
+): Promise<ChatResponse> => {
+  const response = await api.post<ChatResponse>(
+    `/chat/${datasetId}`,
+    { question }
+  );
+
+  return response.data;
+};
+
 
 
 export default api;

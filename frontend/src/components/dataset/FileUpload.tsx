@@ -15,6 +15,7 @@ import DataTable from "./DataTable";
 import AnalysisSummary from "../analysis/AnalysisSummary";
 import Charts from "../analysis/Charts";
 import Insights from "../ai/Insights";
+import Chatbot from "../ai/Chatbot";
 
 import type {
   DatasetUploadResponse,
@@ -227,6 +228,11 @@ const FileUpload = () => {
 
       {result && (
         <Insights datasetId={result.dataset_id} />
+      )}
+      
+
+      {result && (
+      <Chatbot datasetId={result.dataset_id} />
       )}
 
     </div>
