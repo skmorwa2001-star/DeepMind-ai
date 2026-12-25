@@ -5,13 +5,16 @@ import { UploadCloud, FileSpreadsheet } from "lucide-react";
 import {
   uploadDataset,
   getDatasetPreview,
+  getDatasetAnalysis,
 } from "../../services/api";
 
 import DataTable from "./DataTable";
+import AnalysisSummary from "../analysis/AnalysisSummary";
 
 import type {
   DatasetUploadResponse,
   DatasetPreview,
+  DatasetAnalysis,
 } from "../../types";
 
 const FileUpload = () => {
@@ -19,6 +22,7 @@ const FileUpload = () => {
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<DatasetUploadResponse | null>(null);
   const [preview, setPreview] = useState<DatasetPreview | null>(null);
+  const [analysis, setAnalysis] = useState<DatasetAnalysis | null>(null);
   const [error, setError] = useState("");
 
   const handleUpload = async () => {
@@ -32,6 +36,7 @@ const FileUpload = () => {
       setError("");
       setResult(null);
       setPreview(null);
+      setAnalysis(null);
 
       const response = await uploadDataset(file);
       setResult(response);
@@ -39,10 +44,15 @@ const FileUpload = () => {
       const datasetPreview = await getDatasetPreview(
         response.dataset_id
       );
-
       setPreview(datasetPreview);
+
+      const analysisResult = await getDatasetAnalysis(
+        response.dataset_id
+      );
+      setAnalysis(analysisResult);
+
     } catch {
-      setError("Upload or dataset preview failed.");
+      setError("Upload or dataset analysis failed.");
     } finally {
       setLoading(false);
     }
@@ -76,6 +86,7 @@ const FileUpload = () => {
             setFile(e.target.files?.[0] || null);
             setResult(null);
             setPreview(null);
+            setAnalysis(null);
             setError("");
           }}
         />
@@ -92,7 +103,7 @@ const FileUpload = () => {
         disabled={!file || loading}
         className="mt-5 w-full rounded-lg bg-blue-600 px-4 py-3 font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
       >
-        {loading ? "Uploading..." : "Upload Dataset"}
+        {loading ? "Analyzing Dataset..." : "Upload Dataset"}
       </button>
 
       {error && (
@@ -120,6 +131,16 @@ const FileUpload = () => {
       )}
 
       {preview && <DataTable dataset={preview} />}
+
+      {analysis && (
+        <div className="mt-8">
+          <h2 className="mb-5 text-xl font-bold text-slate-900">
+            Automated Data Analysis
+          </h2>
+
+          <AnalysisSummary analysis={analysis} />
+        </div>
+      )}
     </div>
   );
 };

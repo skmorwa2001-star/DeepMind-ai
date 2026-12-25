@@ -21,3 +21,26 @@ export interface ChatResponse {
   question: string;
   answer: string;
 }
+
+export interface DatasetAnalysis {
+  dataset_id: string;
+  filename: string;
+  analysis: {
+    total_rows: number;
+    total_columns: number;
+    missing_values: Record<string, number>;
+    duplicate_rows: number;
+    data_types: Record<string, string>;
+    numerical_statistics: Record<
+      string,
+      Record<string, number>
+    >;
+    categorical_statistics: Record<
+      string,
+      {
+        unique_values: number;
+        most_common: string | null;
+      }
+    >;
+  };
+}

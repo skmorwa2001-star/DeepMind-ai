@@ -1,6 +1,7 @@
 import axios from "axios";
 import type { DatasetUploadResponse } from "../types";
 import type { DatasetPreview } from "../types";
+import type { DatasetAnalysis } from "../types";
 
 const api = axios.create({
   baseURL: "http://127.0.0.1:8000",
@@ -25,6 +26,16 @@ export const getDatasetPreview = async (
 ): Promise<DatasetPreview> => {
   const response = await api.get<DatasetPreview>(
     `/dataset/${datasetId}`
+  );
+
+  return response.data;
+};
+
+export const getDatasetAnalysis = async (
+  datasetId: string
+): Promise<DatasetAnalysis> => {
+  const response = await api.get<DatasetAnalysis>(
+    `/analysis/${datasetId}`
   );
 
   return response.data;
