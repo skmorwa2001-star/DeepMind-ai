@@ -2,6 +2,7 @@ import axios from "axios";
 import type { DatasetUploadResponse } from "../types";
 import type { DatasetPreview } from "../types";
 import type { DatasetAnalysis } from "../types";
+import type { ChartResponse } from "../types";
 
 const api = axios.create({
   baseURL: "http://127.0.0.1:8000",
@@ -36,6 +37,16 @@ export const getDatasetAnalysis = async (
 ): Promise<DatasetAnalysis> => {
   const response = await api.get<DatasetAnalysis>(
     `/analysis/${datasetId}`
+  );
+
+  return response.data;
+};
+
+export const getDatasetCharts = async (
+  datasetId: string
+): Promise<ChartResponse> => {
+  const response = await api.get<ChartResponse>(
+    `/charts/${datasetId}`
   );
 
   return response.data;

@@ -44,3 +44,16 @@ export interface DatasetAnalysis {
     >;
   };
 }
+
+export interface ChartItem {
+  chart_type: string;
+  column: string;
+  figure: string;
+}
+
+export interface ChartResponse {
+  dataset_id: string;
+  filename: string;
+  total_charts: number;
+  charts: ChartItem[];
+}
