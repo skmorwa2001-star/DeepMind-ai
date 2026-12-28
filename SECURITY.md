@@ -24,7 +24,7 @@ If you discover a security vulnerability in DataMind-AI, please report it respon
 - Provide clear steps to reproduce the issue.
 - Include relevant logs or screenshots without exposing sensitive information.
 
-**Contact:** [Add project maintainer email]
+**Contact:** skmorwa2001@gmail.com
 
 ## 3. API Key Protection
 
