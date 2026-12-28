@@ -6,6 +6,8 @@ import {
   BrainCircuit,
   MessageSquare,
   Settings,
+  Sparkles,
+  ChevronRight,
 } from "lucide-react";
 
 import { NavLink } from "react-router-dom";
@@ -20,17 +22,33 @@ const menuItems = [
 
 const Sidebar = () => {
   return (
-    <aside className="flex min-h-screen w-64 flex-col bg-slate-950 p-5 text-white">
+    <aside className="flex min-h-screen w-64 shrink-0 flex-col border-r border-slate-800 bg-[#0B1120] px-4 py-6 text-white">
 
-      <h1 className="mb-10 text-2xl font-bold">
-        DataMind<span className="text-blue-400">.AI</span>
-      </h1>
+      {/* Logo */}
+      <div className="mb-10 flex items-center gap-3 px-2">
+        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600 shadow-lg shadow-blue-600/20">
+          <BarChart3 size={23} />
+        </div>
 
-      <p className="mb-3 text-xs uppercase tracking-wider text-slate-500">
-        Workspace
-      </p>
+        <div>
+          <h1 className="text-xl font-bold tracking-tight">
+            DataMind<span className="text-blue-400">.AI</span>
+          </h1>
+          <p className="text-[10px] tracking-widest text-slate-500">
+            INTELLIGENT ANALYTICS
+          </p>
+        </div>
+      </div>
 
-      <nav className="flex flex-col gap-2">
+      {/* Workspace */}
+      <div className="mb-3 px-3">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.15em] text-slate-500">
+          Workspace
+        </p>
+      </div>
+
+      {/* Navigation */}
+      <nav className="flex flex-col gap-1.5">
         {menuItems.map((item) => {
           const Icon = item.icon;
 
@@ -38,29 +56,74 @@ const Sidebar = () => {
             <NavLink
               key={item.name}
               to={item.path}
+              end={item.path === "/"}
               className={({ isActive }) =>
-                `flex items-center gap-3 rounded-lg px-4 py-3 transition ${
+                `group flex items-center justify-between rounded-xl px-3 py-3 text-sm font-medium transition-all duration-200 ${
                   isActive
-                    ? "bg-blue-600 text-white"
-                    : "text-slate-400 hover:bg-slate-800 hover:text-white"
+                    ? "bg-blue-600 text-white shadow-md shadow-blue-900/30"
+                    : "text-slate-400 hover:bg-slate-800/80 hover:text-white"
                 }`
               }
             >
-              <Icon size={19} />
-              <span>{item.name}</span>
+              {({ isActive }) => (
+                <>
+                  <div className="flex items-center gap-3">
+                    <Icon
+                      size={19}
+                      className={
+                        isActive
+                          ? "text-white"
+                          : "text-slate-400 group-hover:text-blue-400"
+                      }
+                    />
+                    <span>{item.name}</span>
+                  </div>
+
+                  {isActive && (
+                    <ChevronRight size={16} className="text-blue-100" />
+                  )}
+                </>
+              )}
             </NavLink>
           );
         })}
       </nav>
 
+      {/* AI Workspace Card */}
       <div className="mt-auto">
+        <div className="mb-5 rounded-xl border border-slate-700 bg-slate-800/60 p-4">
+          <div className="mb-2 flex items-center gap-2">
+            <Sparkles size={17} className="text-blue-400" />
+            <span className="text-sm font-semibold text-white">
+              AI Workspace
+            </span>
+          </div>
+
+          <p className="text-xs leading-5 text-slate-400">
+            Transform your data into meaningful insights.
+          </p>
+        </div>
+
+        {/* Settings */}
         <NavLink
           to="/settings"
-          className="flex items-center gap-3 rounded-lg px-4 py-3 text-slate-400 hover:bg-slate-800 hover:text-white"
+          className={({ isActive }) =>
+            `flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium transition ${
+              isActive
+                ? "bg-blue-600 text-white"
+                : "text-slate-400 hover:bg-slate-800 hover:text-white"
+            }`
+          }
         >
           <Settings size={19} />
           Settings
         </NavLink>
+
+        <div className="mt-5 border-t border-slate-800 pt-4">
+          <p className="px-3 text-xs text-slate-500">
+            DataMind.AI © 2026
+          </p>
+        </div>
       </div>
     </aside>
   );

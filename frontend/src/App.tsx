@@ -1,17 +1,31 @@
+
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 
 import DashboardLayout from "./layouts/DashboardLayout";
+
 import Dashboard from "./pages/Dashboard";
+import Datasets from "./pages/Datasets";
+import Analysis from "./pages/Analysis";
+import InsightsPage from "./pages/Insights";
+import ChatPage from "./pages/Chat";
+
+import { DatasetProvider } from "./context/DatasetContext";
 
 function App() {
   return (
-    <BrowserRouter>
-      <Routes>
-        <Route element={<DashboardLayout />}>
-          <Route path="/" element={<Dashboard />} />
-        </Route>
-      </Routes>
-    </BrowserRouter>
+    <DatasetProvider>
+      <BrowserRouter>
+        <Routes>
+          <Route element={<DashboardLayout />}>
+            <Route path="/" element={<Dashboard />} />
+            <Route path="/datasets" element={<Datasets />} />
+            <Route path="/analysis" element={<Analysis />} />
+            <Route path="/insights" element={<InsightsPage />} />
+            <Route path="/chat" element={<ChatPage />} />
+          </Route>
+        </Routes>
+      </BrowserRouter>
+    </DatasetProvider>
   );
 }
 

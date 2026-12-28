@@ -16,6 +16,7 @@ import AnalysisSummary from "../analysis/AnalysisSummary";
 import Charts from "../analysis/Charts";
 import Insights from "../ai/Insights";
 import Chatbot from "../ai/Chatbot";
+import { useDataset } from "../../context/DatasetContext";
 
 import type {
   DatasetUploadResponse,
@@ -25,6 +26,8 @@ import type {
 } from "../../types";
 
 const FileUpload = () => {
+  const { setDataset } = useDataset();
+
   const [file, setFile] = useState<File | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -57,10 +60,12 @@ const FileUpload = () => {
       setPreview(null);
       setAnalysis(null);
       setChartData(null);
+      setDataset(null);
 
       // Step 1: Upload dataset
       const response = await uploadDataset(file);
       setResult(response);
+      setDataset(response);
 
       // Step 2: Get dataset preview
       const datasetPreview = await getDatasetPreview(
@@ -102,6 +107,7 @@ const FileUpload = () => {
     setPreview(null);
     setAnalysis(null);
     setChartData(null);
+    setDataset(null);
     setError("");
   };
 
