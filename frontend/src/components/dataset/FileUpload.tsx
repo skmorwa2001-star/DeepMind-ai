@@ -98,29 +98,20 @@ const FileUpload = () => {
 
     } catch (err: unknown) {
       console.error("Dataset processing error:", err);
-
+        
       if (axios.isAxiosError(err)) {
         console.error(
           "Backend error response:",
-          err.response?.data
+          JSON.stringify(err.response?.data, null, 2)
         );
-
-        console.error(
-          "HTTP status:",
-          err.response?.status
-        );
-
-        const backendMessage =
-          err.response?.data?.detail ||
-          err.response?.data?.message;
-
+      
+        console.error("HTTP status:", err.response?.status);
+      
         setError(
-          backendMessage ||
-          err.message ||
-          "Unable to process dataset. Please try again."
+          err.response?.data?.detail ||
+          err.response?.data?.message ||
+          "Backend request failed."
         );
-      } else if (err instanceof Error) {
-        setError(err.message);
       } else {
         setError("An unexpected error occurred.");
       }
