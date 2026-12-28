@@ -4,14 +4,15 @@ from fastapi import HTTPException
 
 
 def read_dataset(file, filename):
-
     filename = filename.lower().strip()
 
     try:
-        # CSV files
+        # Read CSV files
         if filename.endswith(".csv"):
-
             encodings = ["utf-8-sig", "utf-8", "cp1252", "latin1"]
+
+            df = None
+            last_error = None
 
             for encoding in encodings:
                 try:
@@ -20,21 +21,22 @@ def read_dataset(file, filename):
                     df = pd.read_csv(
                         file,
                         encoding=encoding,
-                        sep=None,
-                        engine="python"
+                        sep=",",
+                        quotechar='"',
+                        on_bad_lines="error"
                     )
-
                     break
 
-                except UnicodeDecodeError:
-                    continue
+                except UnicodeDecodeError as error:
+                    last_error = error
 
-            else:
-                raise ValueError("Unsupported CSV encoding")
+            if df is None:
+                raise ValueError(
+                    f"Could not decode CSV: {last_error}"
+                )
 
-        # Excel files
+        # Read Excel files
         elif filename.endswith((".xlsx", ".xls")):
-
             file.seek(0)
             df = pd.read_excel(file)
 
@@ -65,10 +67,10 @@ def read_dataset(file, filename):
     except HTTPException:
         raise
 
-    except Exception as e:
-        print("Dataset reading error:", str(e))
+    except Exception as error:
+        print("Dataset reading error:", repr(error))
 
         raise HTTPException(
             status_code=400,
-            detail=f"Unable to read file: {str(e)}"
+            detail=f"Unable to read file: {str(error)}"
         )
