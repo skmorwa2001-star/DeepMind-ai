@@ -1,7 +1,6 @@
 
 import {
   Bot,
-  Database,
   FileSpreadsheet,
   MessageSquare,
   ArrowRight,
