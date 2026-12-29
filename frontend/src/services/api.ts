@@ -1,3 +1,4 @@
+
 import axios from "axios";
 
 import type {
@@ -9,8 +10,12 @@ import type {
   InsightsResponse,
 } from "../types";
 
+const API_BASE_URL =
+  import.meta.env.VITE_API_BASE_URL ||
+  "http://127.0.0.1:8000";
+
 const api = axios.create({
-  baseURL: "http://127.0.0.1:8000",
+  baseURL: API_BASE_URL,
 });
 
 export const uploadDataset = async (
@@ -57,7 +62,6 @@ export const getDatasetCharts = async (
   return response.data;
 };
 
-
 export const getDatasetInsights = async (
   datasetId: string
 ): Promise<InsightsResponse> => {
@@ -67,7 +71,6 @@ export const getDatasetInsights = async (
 
   return response.data;
 };
-
 
 export const sendChatMessage = async (
   datasetId: string,
@@ -80,7 +83,5 @@ export const sendChatMessage = async (
 
   return response.data;
 };
-
-
 
 export default api;
