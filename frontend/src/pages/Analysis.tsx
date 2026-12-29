@@ -1,10 +1,16 @@
 
 import { useEffect, useState } from "react";
+import type { ElementType } from "react";
+
 import {
   Database,
   FileSpreadsheet,
   BarChart3,
-  Sparkles,
+  BrainCircuit,
+  MessageSquare,
+  AlertCircle,
+  Loader2,
+  RefreshCw,
 } from "lucide-react";
 
 import { useDataset } from "../context/DatasetContext";
@@ -27,6 +33,33 @@ import type {
   ChartResponse,
 } from "../types";
 
+interface SectionHeaderProps {
+  title: string;
+  description: string;
+  icon: ElementType;
+}
+
+const SectionHeader = ({
+  title,
+  description,
+  icon: Icon,
+}: SectionHeaderProps) => (
+  <div className="mb-4 flex items-start gap-3">
+    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-600">
+      <Icon size={18} />
+    </div>
+
+    <div>
+      <h2 className="text-base font-semibold text-slate-900">
+        {title}
+      </h2>
+      <p className="mt-0.5 text-sm text-slate-500">
+        {description}
+      </p>
+    </div>
+  </div>
+);
+
 const Analysis = () => {
   const { dataset } = useDataset();
 
@@ -36,146 +69,252 @@ const Analysis = () => {
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [refreshKey, setRefreshKey] = useState(0);
 
   useEffect(() => {
-    if (!dataset) return;
+    const datasetId = dataset?.dataset_id;
+
+    if (!datasetId) {
+      setPreview(null);
+      setAnalysis(null);
+      setChartData(null);
+      setError("");
+      return;
+    }
+
+    let cancelled = false;
 
     const loadAnalysis = async () => {
       try {
         setLoading(true);
         setError("");
 
+        setPreview(null);
+        setAnalysis(null);
+        setChartData(null);
+
         const [previewResult, analysisResult, chartsResult] =
           await Promise.all([
-            getDatasetPreview(dataset.dataset_id),
-            getDatasetAnalysis(dataset.dataset_id),
-            getDatasetCharts(dataset.dataset_id),
+            getDatasetPreview(datasetId),
+            getDatasetAnalysis(datasetId),
+            getDatasetCharts(datasetId),
           ]);
+
+        if (cancelled) return;
 
         setPreview(previewResult);
         setAnalysis(analysisResult);
         setChartData(chartsResult);
       } catch (err) {
         console.error("Analysis loading error:", err);
-        setError("Unable to load dataset analysis.");
+
+        if (!cancelled) {
+          setError(
+            "Unable to load dataset analysis. Your dataset may no longer be available on the server."
+          );
+        }
       } finally {
-        setLoading(false);
+        if (!cancelled) {
+          setLoading(false);
+        }
       }
     };
 
     loadAnalysis();
-  }, [dataset]);
+
+    return () => {
+      cancelled = true;
+    };
+  }, [dataset?.dataset_id, refreshKey]);
+
+  const handleRefresh = () => {
+    setRefreshKey((previous) => previous + 1);
+  };
 
   return (
-    <div className="mx-auto max-w-[1500px] space-y-8">
+    <div className="mx-auto w-full max-w-[1500px] space-y-7">
 
-      <div>
-        <div className="mb-2 flex items-center gap-2 text-sm text-blue-600">
-          <Sparkles size={16} />
-          Data Intelligence
+      {/* Header */}
+      <section className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
+            Analysis
+          </h1>
+          <p className="mt-1 text-sm text-slate-500">
+            Explore dataset statistics, patterns and visualizations.
+          </p>
         </div>
 
-        <h1 className="text-3xl font-bold text-slate-900">
-          Analysis Workspace
-        </h1>
+        {dataset && (
+          <button
+            type="button"
+            onClick={handleRefresh}
+            disabled={loading}
+            className="inline-flex w-fit items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            <RefreshCw
+              size={15}
+              className={loading ? "animate-spin" : ""}
+            />
+            Refresh Analysis
+          </button>
+        )}
+      </section>
 
-        <p className="mt-2 text-sm text-slate-500">
-          Explore your dataset, statistics, and visualizations.
-        </p>
-      </div>
-
+      {/* Empty State */}
       {!dataset ? (
-        <div className="flex min-h-[350px] flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center">
-          <Database size={42} className="text-slate-300" />
+        <div className="flex min-h-[300px] flex-col items-center justify-center rounded-xl border border-slate-200 bg-white p-8 text-center">
+          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-slate-100">
+            <Database size={24} className="text-slate-500" />
+          </div>
 
-          <h2 className="mt-5 text-xl font-bold text-slate-900">
+          <h2 className="mt-4 text-base font-semibold text-slate-900">
             No Dataset Selected
           </h2>
 
-          <p className="mt-2 text-sm text-slate-500">
-            Upload a dataset from the Datasets page to begin analysis.
+          <p className="mt-1 max-w-sm text-sm text-slate-500">
+            Upload a CSV or Excel dataset to start exploring your data.
           </p>
         </div>
       ) : (
         <>
-          <div className="rounded-2xl border border-blue-100 bg-blue-50 p-5">
-            <div className="flex items-center gap-3">
-              <FileSpreadsheet className="text-blue-600" size={26} />
+          {/* Dataset Information */}
+          <section className="rounded-xl border border-slate-200 bg-white p-5">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex min-w-0 items-center gap-3">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-slate-100">
+                  <FileSpreadsheet size={22} className="text-slate-600" />
+                </div>
 
-              <div>
-                <h2 className="font-semibold text-slate-900">
-                  {dataset.filename}
-                </h2>
+                <div className="min-w-0">
+                  <p className="text-xs font-medium text-slate-500">
+                    CURRENT DATASET
+                  </p>
+                  <h2 className="mt-1 truncate text-sm font-semibold text-slate-900">
+                    {dataset.filename}
+                  </h2>
+                </div>
+              </div>
 
-                <p className="mt-1 text-sm text-slate-600">
-                  {dataset.total_rows} rows · {dataset.total_columns} columns
-                </p>
+              <div className="flex items-center gap-6 border-t border-slate-100 pt-4 sm:border-0 sm:pt-0">
+                <div>
+                  <p className="text-xl font-semibold text-slate-900">
+                    {dataset.total_rows.toLocaleString()}
+                  </p>
+                  <p className="text-xs text-slate-500">Total Rows</p>
+                </div>
+
+                <div className="h-9 w-px bg-slate-200" />
+
+                <div>
+                  <p className="text-xl font-semibold text-slate-900">
+                    {dataset.total_columns.toLocaleString()}
+                  </p>
+                  <p className="text-xs text-slate-500">Total Columns</p>
+                </div>
               </div>
             </div>
-          </div>
+          </section>
 
+          {/* Loading */}
           {loading && (
-            <div className="rounded-xl border bg-white p-8 text-center">
-              Loading dataset analysis...
+            <div className="flex min-h-[240px] flex-col items-center justify-center rounded-xl border border-slate-200 bg-white">
+              <Loader2 size={27} className="animate-spin text-blue-600" />
+              <p className="mt-3 text-sm font-medium text-slate-700">
+                Loading dataset analysis...
+              </p>
+              <p className="mt-1 text-xs text-slate-500">
+                Preparing statistics and visualizations.
+              </p>
             </div>
           )}
 
-          {error && (
-            <div className="rounded-xl bg-red-50 p-4 text-sm text-red-600">
-              {error}
+          {/* Error */}
+          {error && !loading && (
+            <div className="rounded-xl border border-red-200 bg-white p-5">
+              <div className="flex items-start gap-3">
+                <AlertCircle size={20} className="mt-0.5 text-red-600" />
+
+                <div className="flex-1">
+                  <h3 className="text-sm font-semibold text-slate-900">
+                    Unable to load analysis
+                  </h3>
+                  <p className="mt-1 text-sm text-slate-500">
+                    {error}
+                  </p>
+
+                  <button
+                    type="button"
+                    onClick={handleRefresh}
+                    className="mt-4 inline-flex items-center gap-2 rounded-lg bg-slate-900 px-3 py-2 text-sm font-medium text-white hover:bg-slate-700"
+                  >
+                    <RefreshCw size={15} />
+                    Try Again
+                  </button>
+                </div>
+              </div>
             </div>
           )}
 
+          {/* Analysis Content */}
           {!loading && !error && (
-            <>
+            <div className="space-y-8">
+
               {preview && (
-                <section className="space-y-4">
-                  <h2 className="text-xl font-bold text-slate-900">
-                    Dataset Preview
-                  </h2>
+                <section>
+                  <SectionHeader
+                    title="Dataset Preview"
+                    description="Review the uploaded dataset and its records."
+                    icon={FileSpreadsheet}
+                  />
                   <DataTable dataset={preview} />
                 </section>
               )}
 
               {analysis && (
-                <section className="space-y-4">
-                  <h2 className="text-xl font-bold text-slate-900">
-                    Automated Data Analysis
-                  </h2>
+                <section>
+                  <SectionHeader
+                    title="Statistical Summary"
+                    description="Understand the structure and quality of your data."
+                    icon={Database}
+                  />
                   <AnalysisSummary analysis={analysis} />
                 </section>
               )}
 
               {chartData && (
-                <section className="space-y-4">
-                  <h2 className="text-xl font-bold text-slate-900">
-                    <span className="inline-flex items-center gap-2">
-                      <BarChart3 size={21} />
-                      Data Visualization
-                    </span>
-                  </h2>
+                <section>
+                  <SectionHeader
+                    title="Data Visualization"
+                    description="Explore patterns and distributions through charts."
+                    icon={BarChart3}
+                  />
                   <Charts chartData={chartData} />
                 </section>
               )}
 
-              <section className="space-y-4">
-                <h2 className="text-xl font-bold text-slate-900">
-                  AI Insights
-                </h2>
+              <section>
+                <SectionHeader
+                  title="AI Insights"
+                  description="Discover useful patterns and observations."
+                  icon={BrainCircuit}
+                />
                 <Insights datasetId={dataset.dataset_id} />
               </section>
 
-              <section className="space-y-4">
-                <h2 className="text-xl font-bold text-slate-900">
-                  Ask Your Data
-                </h2>
+              <section>
+                <SectionHeader
+                  title="Ask Your Data"
+                  description="Ask questions and explore your dataset using natural language."
+                  icon={MessageSquare}
+                />
                 <Chatbot datasetId={dataset.dataset_id} />
               </section>
-            </>
+
+            </div>
           )}
         </>
       )}
-
     </div>
   );
 };

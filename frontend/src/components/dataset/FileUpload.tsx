@@ -2,7 +2,12 @@
 import { useState } from "react";
 import type { ChangeEvent } from "react";
 import axios from "axios";
-import { UploadCloud, FileSpreadsheet } from "lucide-react";
+import {
+  UploadCloud,
+  FileSpreadsheet,
+  Loader2,
+  CheckCircle2,
+} from "lucide-react";
 
 import {
   uploadDataset,
@@ -65,32 +70,26 @@ const FileUpload = () => {
       setLoading(true);
       setError("");
 
-      // Reset previous dataset results
       setResult(null);
       setPreview(null);
       setAnalysis(null);
       setChartData(null);
       setDataset(null);
 
-      // Step 1: Upload dataset
       const response = await uploadDataset(file);
-
       setResult(response);
       setDataset(response);
 
-      // Step 2: Get dataset preview
       const datasetPreview = await getDatasetPreview(
         response.dataset_id
       );
       setPreview(datasetPreview);
 
-      // Step 3: Get automated EDA
       const analysisResult = await getDatasetAnalysis(
         response.dataset_id
       );
       setAnalysis(analysisResult);
 
-      // Step 4: Get charts
       const chartsResult = await getDatasetCharts(
         response.dataset_id
       );
@@ -98,15 +97,13 @@ const FileUpload = () => {
 
     } catch (err: unknown) {
       console.error("Dataset processing error:", err);
-        
+
       if (axios.isAxiosError(err)) {
         console.error(
           "Backend error response:",
           JSON.stringify(err.response?.data, null, 2)
         );
-      
-        console.error("HTTP status:", err.response?.status);
-      
+
         setError(
           err.response?.data?.detail ||
           err.response?.data?.message ||
@@ -126,8 +123,6 @@ const FileUpload = () => {
     const selectedFile = event.target.files?.[0] || null;
 
     setFile(selectedFile);
-
-    // Clear previous results
     setResult(null);
     setPreview(null);
     setAnalysis(null);
@@ -137,32 +132,26 @@ const FileUpload = () => {
   };
 
   return (
-    <div className="w-full min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
-
-      {/* Upload Header */}
-      <div className="mb-5 flex items-center gap-3">
-        <UploadCloud className="shrink-0 text-blue-600" size={26} />
-
-        <h2 className="text-lg font-semibold text-slate-900">
-          Upload Dataset
-        </h2>
-      </div>
+    <div className="w-full min-w-0 space-y-6">
 
       {/* File Selection */}
-      <label className="flex cursor-pointer flex-col items-center rounded-lg border-2 border-dashed border-slate-300 p-6 text-center transition hover:border-blue-500 sm:p-8">
+      <label className="flex min-h-[190px] cursor-pointer flex-col items-center justify-center rounded-lg border border-dashed border-slate-300 bg-slate-50/50 px-5 py-8 text-center transition hover:border-slate-400 hover:bg-slate-50">
 
-        <FileSpreadsheet
-          className="mb-3 text-blue-600"
-          size={36}
-        />
+        <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-white shadow-sm">
+          <FileSpreadsheet size={25} className="text-slate-600" />
+        </div>
 
-        <p className="font-medium text-slate-700">
-          Choose CSV or Excel file
+        <p className="mt-4 text-sm font-semibold text-slate-800">
+          {file ? "Change selected file" : "Choose a CSV or Excel file"}
         </p>
 
-        <p className="mt-1 text-sm text-slate-400">
-          Supported formats: .csv, .xlsx, .xls
+        <p className="mt-1 text-xs text-slate-500">
+          Click here to browse files from your computer
         </p>
+
+        <span className="mt-3 rounded-md bg-white px-3 py-1.5 text-xs text-slate-500 shadow-sm">
+          CSV · XLSX · XLS
+        </span>
 
         <input
           type="file"
@@ -175,9 +164,28 @@ const FileUpload = () => {
 
       {/* Selected File */}
       {file && (
-        <div className="mt-4 flex flex-wrap items-center gap-2 text-sm text-slate-600">
-          <FileSpreadsheet size={18} className="text-green-600" />
-          <span className="break-all">{file.name}</span>
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 bg-white p-3">
+          <div className="flex min-w-0 items-center gap-3">
+            <FileSpreadsheet
+              size={20}
+              className="shrink-0 text-slate-500"
+            />
+
+            <div className="min-w-0">
+              <p className="break-all text-sm font-medium text-slate-800">
+                {file.name}
+              </p>
+
+              <p className="text-xs text-slate-500">
+                {(file.size / (1024 * 1024)).toFixed(2)} MB
+              </p>
+            </div>
+          </div>
+
+          <CheckCircle2
+            size={18}
+            className="shrink-0 text-emerald-600"
+          />
         </div>
       )}
 
@@ -185,87 +193,107 @@ const FileUpload = () => {
       <button
         onClick={handleUpload}
         disabled={!file || loading}
-        className="mt-5 w-full rounded-lg bg-blue-600 px-4 py-3 font-medium text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+        className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-slate-900 px-5 py-3 text-sm font-medium text-white transition hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
       >
-        {loading ? "Analyzing Dataset..." : "Upload Dataset"}
+        {loading ? (
+          <>
+            <Loader2 size={17} className="animate-spin" />
+            Processing Dataset...
+          </>
+        ) : (
+          <>
+            <UploadCloud size={17} />
+            Upload Dataset
+          </>
+        )}
       </button>
 
-      {/* Error Message */}
+      {/* Error */}
       {error && (
-        <div className="mt-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
-          <p className="font-semibold">Dataset processing failed</p>
+        <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+          <p className="font-semibold">
+            Dataset processing failed
+          </p>
+
           <p className="mt-1 break-words">{error}</p>
         </div>
       )}
 
-      {/* Upload Success */}
+      {/* Success */}
       {result && (
-        <div className="mt-5 break-words rounded-lg border border-green-200 bg-green-50 p-4">
+        <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-4">
+          <div className="flex items-center gap-2">
+            <CheckCircle2 size={19} className="text-emerald-600" />
 
-          <p className="font-semibold text-green-700">
-            Dataset uploaded successfully!
-          </p>
+            <p className="text-sm font-semibold text-emerald-800">
+              Dataset uploaded successfully
+            </p>
+          </div>
 
-          <p className="mt-2 text-sm text-slate-600">
-            File: {result.filename}
-          </p>
+          <div className="mt-3 grid gap-2 text-sm text-slate-600 sm:grid-cols-2">
+            <p>
+              <span className="font-medium">File:</span>{" "}
+              {result.filename}
+            </p>
 
-          <p className="text-sm text-slate-600">
-            Rows: {result.total_rows} | Columns:{" "}
-            {result.total_columns}
-          </p>
+            <p>
+              <span className="font-medium">Rows:</span>{" "}
+              {result.total_rows}
+            </p>
 
-          <p className="mt-2 break-all text-xs text-slate-500">
-            Dataset ID: {result.dataset_id}
-          </p>
+            <p>
+              <span className="font-medium">Columns:</span>{" "}
+              {result.total_columns}
+            </p>
+          </div>
         </div>
       )}
 
       {/* Dataset Preview */}
       {preview && (
-        <div className="mt-8 min-w-0">
-          <h2 className="mb-5 text-xl font-bold text-slate-900">
+        <section className="min-w-0 space-y-4 border-t border-slate-200 pt-6">
+          <h2 className="text-lg font-semibold text-slate-900">
             Dataset Preview
           </h2>
 
           <DataTable dataset={preview} />
-        </div>
+        </section>
       )}
 
       {/* Automated EDA */}
       {analysis && (
-        <div className="mt-8 min-w-0">
-          <h2 className="mb-5 text-xl font-bold text-slate-900">
+        <section className="min-w-0 space-y-4 border-t border-slate-200 pt-6">
+          <h2 className="text-lg font-semibold text-slate-900">
             Automated Data Analysis
           </h2>
 
           <AnalysisSummary analysis={analysis} />
-        </div>
+        </section>
       )}
 
-      {/* Data Visualization */}
+      {/* Charts */}
       {chartData && (
-        <div className="mt-8 min-w-0">
-          <h2 className="mb-5 text-xl font-bold text-slate-900">
+        <section className="min-w-0 space-y-4 border-t border-slate-200 pt-6">
+          <h2 className="text-lg font-semibold text-slate-900">
             Data Visualization
           </h2>
 
           <Charts chartData={chartData} />
-        </div>
+        </section>
       )}
 
       {/* AI Insights */}
       {result && (
-        <div className="mt-8 min-w-0">
+        <section className="min-w-0 border-t border-slate-200 pt-6">
           <Insights datasetId={result.dataset_id} />
-        </div>
+        </section>
       )}
 
-      {/* AI Chatbot */}
+      {/* AI Chat */}
       {result && (
-        <div className="mt-8 min-w-0">
+        <section className="min-w-0 border-t border-slate-200 pt-6">
           <Chatbot datasetId={result.dataset_id} />
-        </div>
+        </section>
       )}
 
     </div>

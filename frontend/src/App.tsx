@@ -8,6 +8,8 @@ import Datasets from "./pages/Datasets";
 import Analysis from "./pages/Analysis";
 import InsightsPage from "./pages/Insights";
 import ChatPage from "./pages/Chat";
+import Settings from "./pages/Settings";
+import NotFound from "./pages/NotFound";
 
 import { DatasetProvider } from "./context/DatasetContext";
 
@@ -22,6 +24,8 @@ function App() {
             <Route path="/analysis" element={<Analysis />} />
             <Route path="/insights" element={<InsightsPage />} />
             <Route path="/chat" element={<ChatPage />} />
+            <Route path="/settings" element={<Settings />} />
+            <Route path="*" element={<NotFound />} />
           </Route>
         </Routes>
       </BrowserRouter>
