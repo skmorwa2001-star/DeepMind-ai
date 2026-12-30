@@ -1,0 +1,36 @@
+
+name: "💬 Question"
+description: Ask a question about DataMind.Ai
+title: "[QUESTION] "
+labels: ["question"]
+body:
+  - type: textarea
+    id: question
+    attributes:
+      label: Your Question
+      description: What would you like to know?
+      placeholder: Ask your question...
+    validations:
+      required: true
+
+  - type: dropdown
+    id: topic
+    attributes:
+      label: Topic
+      options:
+        - Installation & Setup
+        - Backend
+        - Frontend
+        - AI Integration
+        - Data Analysis
+        - API Usage
+        - Contribution
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional Context
+      placeholder: Share relevant details...

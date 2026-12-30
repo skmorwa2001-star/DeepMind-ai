@@ -1,0 +1,10 @@
+
+blank_issues_enabled: false
+contact_links:
+  - name: 📖 Project Documentation
+    url: https://github.com/skmorwa2001-star/DeepMind-ai
+    about: Read the project documentation before opening an issue.
+
+  - name: 💡 Discussions
+    url: https://github.com/skmorwa2001-star/DeepMind-ai/discussions
+    about: Discuss ideas and ask general questions.
