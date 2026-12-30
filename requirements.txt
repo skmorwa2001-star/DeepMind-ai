@@ -6,3 +6,4 @@ openpyxl
 plotly
 groq
 python-dotenv
+xlrd
