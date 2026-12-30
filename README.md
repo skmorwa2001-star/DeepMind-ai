@@ -16,7 +16,7 @@
 
 Our goal is to make data analysis simpler, faster, and more accessible.
 
-\<p align="center">   \<a href="[https://deepmind-ai-frontend-git-main-skmorwa2001-star.vercel.app/](https://deepmind-ai-frontend-git-main-skmorwa2001-star.vercel.app/)">     \<strong>🌐 Live Demo\</strong>   \</a>   \&nbsp; • \&nbsp;   \<a href="[https://github.com/skmorwa2001-star/DeepMind-ai](https://github.com/skmorwa2001-star/DeepMind-ai)">     \<strong>📂 GitHub Repository\</strong>   \</a> \</p>
+[https://deepmind-ai-frontend-git-main-skmorwa2001-star.vercel.app/]**(🌐 Live Demo)** [https://github.com/skmorwa2001-star/DeepMind-ai]**(📂 GitHub Repository)**
 
 ---
 
@@ -356,10 +356,8 @@ GitHub: [@skmorwa2001-star](https://github.com/skmorwa2001-star)
 
 ---
 
-\<p align="center">
-&#x20; \<strong>DataMind.Ai\</strong>
-&#x20; \<br/>
-&#x20; Upload • Analyze • Discover
-&#x20; \<br/>\<br/>
-&#x20; Built to make data analysis more accessible.
-\</p>
+**DataMind.Ai**
+
+*Upload • Analyze • Discover*
+
+Built to make data analysis more accessible.

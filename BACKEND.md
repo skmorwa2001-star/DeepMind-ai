@@ -1,308 +1,185 @@
-# DataMind-AI — Backend Architecture
+# DataMind.Ai — Backend Documentation
 
-## 1. Project Overview
+## Overview
 
-DataMind-AI is an AI-powered automated data analysis platform that allows users to upload CSV and Excel files, perform Exploratory Data Analysis (EDA), generate visualizations, receive AI-powered insights, and interact with datasets using natural language.
+The DataMind.Ai backend powers the platform's data processing, exploratory data analysis, visualization, and AI-assisted dataset interaction.
 
-The backend is developed using **Python and FastAPI**. It handles file processing, dataset management, statistical analysis, chart generation, and AI integration.
+It is built using **Python and FastAPI**, with Pandas for data processing and Groq API for AI-powered explanations.
 
-## 2. Backend Technology Stack
+The backend follows a modular structure that separates API routes, business logic, data processing, and AI services.
+
+## Technology Stack
 
 | Technology | Purpose |
 |---|---|
 | Python | Backend programming |
-| FastAPI | REST API development |
+| FastAPI | REST API framework |
 | Pandas | Data processing and analysis |
-| NumPy | Numerical operations |
-| Plotly | Interactive chart generation |
-| Groq API | AI-powered responses |
-| Pydantic | Request validation |
-| SQLAlchemy | Future database integration |
-| SQLite / PostgreSQL | Planned persistent storage |
+| Plotly | Data visualization |
+| Groq API | AI-powered insights and chat |
+| Uvicorn | ASGI server |
 
-## 3. Backend Architecture
-
-The backend follows a modular architecture. Each module has a separate responsibility.
-
-```mermaid
-flowchart TD
-    A[React + TypeScript Frontend] --> B[FastAPI Backend]
-
-    B --> C[Upload API]
-    B --> D[Dataset API]
-    B --> E[Analysis API]
-    B --> F[Charts API]
-    B --> G[Insights API]
-    B --> H[Chat API]
-
-    C --> I[File Service]
-    I --> J[Dataset Storage]
-
-    D --> J
-    E --> K[EDA Engine]
-    F --> L[Visualization Engine]
-    G --> K
-    H --> M[AI Assistant]
-
-    K --> J
-    L --> J
-    M --> N[Query Engine]
-    M --> O[Groq LLM]
-
-    N --> J
-```
-
-## 4. Backend Folder Structure
+## Architecture
 
 ```text
-backend/
+DataMind.Ai/
 │
-├── main.py
+├── backend/
+│   ├── main.py
+│   ├── config.py
+│   ├── routes/
+│   │   ├── upload.py
+│   │   ├── dataset.py
+│   │   ├── analysis.py
+│   │   ├── charts.py
+│   │   ├── insights.py
+│   │   └── chat.py
+│   │
+│   └── services/
+│       ├── file_service.py
+│       └── dataset_storage.py
 │
-├── config.py
+├── data_engine/
+│   ├── eda.py
+│   ├── visualization.py
+│   └── query_engine.py
 │
-├── routes/
-│   ├── upload.py
-│   ├── dataset.py
-│   ├── analysis.py
-│   ├── charts.py
+├── ai_assistant/
+│   ├── assistant.py
+│   ├── prompts.py
 │   ├── insights.py
 │   └── chat.py
 │
-└── services/
-    ├── file_service.py
-    └── dataset_storage.py
-
-
-data_engine/
-│
-├── eda.py
-├── visualization.py
-└── query_engine.py
-
-
-ai_assistant/
-│
-├── assistant.py
-├── prompts.py
-├── insights.py
-└── chat.py
+└── requirements.txt
 ```
 
-## 5. Backend Modules
+## Core Modules
 
-### 5.1 Main Application
+### 1. File Upload and Processing
 
-**File:** `backend/main.py`
-
-Responsibilities:
-- Initialize the FastAPI application.
-- Configure application metadata.
-- Register API routers.
-- Provide the main application entry point.
-
-### 5.2 File Upload Module
-
-**Files:**
-- `backend/routes/upload.py`
-- `backend/services/file_service.py`
-
-Responsibilities:
-- Accept CSV and Excel files.
-- Validate supported file extensions.
-- Read uploaded files using Pandas.
-- Generate a unique dataset ID.
-- Store the processed dataset.
-- Return upload information.
+The file service handles uploaded CSV and Excel datasets.
 
 Supported formats:
+
 - `.csv`
 - `.xlsx`
 - `.xls`
 
-### 5.3 Dataset Management Module
-
-**Files:**
-- `backend/routes/dataset.py`
-- `backend/services/dataset_storage.py`
-
 Responsibilities:
-- Retrieve uploaded datasets.
-- Store datasets temporarily.
-- Return dataset metadata.
-- Generate dataset previews.
-- Handle dataset IDs.
 
-Current implementation uses in-memory Python storage.
+- Read uploaded files using Pandas.
+- Handle common encoding issues in CSV files.
+- Validate uploaded dataset content.
+- Prepare datasets for analysis.
 
-### 5.4 Exploratory Data Analysis Module
+### 2. Dataset Management
 
-**File:** `data_engine/eda.py`
+The dataset storage service manages uploaded datasets and makes them available to other backend modules.
 
-Function:
+**Current implementation:** Dataset information is stored in memory using a Python dictionary. Data may be lost when the backend restarts or redeploys.
 
-`perform_eda(df)`
+Persistent storage is planned for future development.
 
-Responsibilities:
-- Calculate total rows and columns.
-- Identify missing values.
-- Detect duplicate records.
-- Identify column data types.
-- Generate numerical statistics.
-- Generate categorical statistics.
+### 3. Exploratory Data Analysis
 
-### 5.5 Data Visualization Module
+The EDA engine processes datasets and calculates useful information, including:
 
-**File:** `data_engine/visualization.py`
+- Total rows and columns.
+- Numerical and categorical columns.
+- Statistical summaries.
+- Missing values.
+- Duplicate records.
+- Column-level information.
 
-Function:
+Pandas performs the calculations.
 
-`generate_charts(df)`
+### 4. Automatic Chart Generation
 
-Responsibilities:
-- Identify numerical columns.
-- Identify categorical columns.
-- Generate numerical distribution histograms.
-- Generate categorical bar charts.
-- Return Plotly chart JSON.
+The visualization engine generates charts based on dataset column types.
 
-### 5.6 AI Insights Module
+Examples include:
 
-**Files:**
-- `ai_assistant/assistant.py`
-- `ai_assistant/prompts.py`
-- `ai_assistant/insights.py`
+- Histograms for numerical columns.
+- Bar charts for categorical columns.
+- Other suitable visualizations based on available data.
 
-Responsibilities:
-- Prepare dataset analysis context.
-- Connect with Groq API.
-- Generate AI-powered dataset summaries.
-- Explain statistical observations.
-- Suggest further analysis.
+Plotly is used for chart generation.
 
-### 5.7 Smart Query Engine
+### 5. AI-Powered Insights
 
-**File:** `data_engine/query_engine.py`
+The AI assistant uses the Groq API to explain dataset analysis results in natural language.
 
-Responsibilities:
-- Calculate highest and lowest records.
-- Calculate average, maximum, minimum and sum.
-- Calculate group-wise averages.
-- Identify missing values.
-- Count duplicate records.
-- Count rows and columns.
-- Match basic natural-language column aliases.
+The workflow:
 
-The query engine uses Pandas for actual calculations rather than relying on the LLM to calculate statistics.
+1. The backend calculates dataset statistics.
+2. Relevant analysis results are prepared.
+3. The AI model receives the verified information.
+4. The model generates understandable explanations.
 
-### 5.8 AI Dataset Chatbot
+The LLM explains calculated results rather than replacing the underlying statistical calculations.
 
-**File:** `ai_assistant/chat.py`
+### 6. Natural Language Dataset Chat
 
-Responsibilities:
-- Accept user questions.
-- Retrieve dataset analysis.
-- Execute supported Pandas queries.
-- Prepare context for the AI model.
-- Generate natural-language explanations.
+Users can ask questions about their uploaded datasets.
 
-The Groq LLM explains calculated results.
+Examples:
 
-## 6. REST API Endpoints
+- What is the average value of this column?
+- Which category has the highest sales?
+- How many missing values are present?
+- What are the top-performing records?
 
-Base URL:
+The query engine handles supported data operations, while the AI assistant helps generate understandable responses.
 
-`http://127.0.0.1:8000`
+## API Endpoints
+
+The backend exposes the following REST API endpoints:
 
 | Method | Endpoint | Description |
 |---|---|---|
-| GET | `/` | API welcome |
+| GET | `/` | Backend welcome message |
 | GET | `/health` | Health check |
-| POST | `/upload/` | Upload CSV or Excel |
-| GET | `/dataset/{dataset_id}` | Dataset preview |
-| GET | `/analysis/{dataset_id}` | Automated EDA |
-| GET | `/charts/{dataset_id}` | Generate charts |
+| POST | `/upload/` | Upload CSV or Excel file |
+| GET | `/dataset/{dataset_id}` | Retrieve dataset preview |
+| GET | `/analysis/{dataset_id}` | Retrieve EDA results |
+| GET | `/charts/{dataset_id}` | Generate chart data |
 | GET | `/insights/{dataset_id}` | Generate AI insights |
-| POST | `/chat/{dataset_id}` | Ask dataset questions |
+| POST | `/chat/{dataset_id}` | Ask questions about a dataset |
 
-### Chat API Request Example
+## Local Development Setup
 
-```json
-{
-  "question": "Who scored the highest marks?"
-}
+### Prerequisites
+
+- Python 3.10+
+- pip
+- Git
+- Groq API key
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/skmorwa2001-star/DeepMind-ai.git
+
+cd DeepMind-ai
 ```
 
-### Chat API Response Example
+### 2. Create a virtual environment
 
-```json
-{
-  "dataset_id": "your-dataset-id",
-  "question": "Who scored the highest marks?",
-  "answer": "Anjali scored the highest marks with 95."
-}
-```
-
-## 7. Data Processing Workflow
-
-1. User uploads a CSV or Excel file.
-2. FastAPI receives the uploaded file.
-3. File service reads the file using Pandas.
-4. A unique dataset ID is generated.
-5. Dataset is stored temporarily.
-6. The user requests EDA, charts or AI insights.
-7. The backend retrieves the corresponding dataset.
-8. The data engine processes the dataset.
-9. The AI assistant explains verified analysis results.
-10. Results are returned through REST APIs.
-
-## 8. AI Processing Workflow
-
-```text
-User Question
-     |
-     v
-Chat API
-     |
-     v
-Dataset Retrieval
-     |
-     v
-Pandas Query Engine
-     |
-     v
-Calculated Query Result
-     |
-     v
-Groq LLM
-     |
-     v
-Natural Language Answer
-```
-
-**Important principle:** Pandas is responsible for calculations. The LLM is responsible for explanations. The LLM should not invent dataset statistics.
-
-## 9. Environment Setup
-
-### Step 1: Create Virtual Environment
+**Windows PowerShell:**
 
 ```powershell
 python -m venv .venv
+
+.venv\Scripts\activate
 ```
 
-### Step 2: Activate Virtual Environment
-
-```powershell
-.\.venv\Scripts\Activate.ps1
-```
-
-### Step 3: Install Dependencies
+### 3. Install dependencies
 
 ```powershell
 pip install -r requirements.txt
 ```
 
-### Step 4: Configure Environment Variables
+### 4. Configure environment variables
 
 Create a `.env` file in the project root:
 
@@ -310,70 +187,67 @@ Create a `.env` file in the project root:
 GROQ_API_KEY=your_groq_api_key
 ```
 
-Never commit `.env` or expose API keys on GitHub.
+Never commit your actual API key to GitHub.
 
-### Step 5: Run FastAPI
-
-From the project root:
+### 5. Start the backend server
 
 ```powershell
 uvicorn backend.main:app --reload
 ```
 
-### Step 6: Open API Documentation
+Backend URL:
 
-Swagger UI:
+`http://127.0.0.1:8000`
+
+Interactive API documentation:
 
 `http://127.0.0.1:8000/docs`
 
-## 10. Current Backend Limitations
+## Environment Variables
 
-The current backend is an MVP implementation. The following improvements are planned:
-
-- Replace in-memory storage with persistent database or file storage.
-- Add file size and content validation.
-- Improve error handling and logging.
-- Add authentication and authorization.
-- Add dataset ownership and access control.
-- Improve natural-language query understanding.
-- Add more advanced statistical operations.
-- Add automated backend tests.
-- Add API rate limiting and security controls.
-- Add production deployment configuration.
-
-**Storage note:** In-memory datasets are lost when the server restarts and are not shared across multiple server workers.
-
-## 11. Future Backend Roadmap
-
-| Phase | Planned Feature |
+| Variable | Description |
 |---|---|
-| Phase 1 | FastAPI foundation |
-| Phase 2 | CSV and Excel upload |
-| Phase 3 | Dataset preview |
-| Phase 4 | Automated EDA |
-| Phase 5 | Automatic visualization |
-| Phase 6 | AI-powered insights |
-| Phase 7 | AI dataset chatbot |
-| Phase 8 | Smart query engine |
-| Phase 9 | Database integration |
-| Phase 10 | Authentication |
-| Phase 11 | Report generation |
-| Phase 12 | Deployment and optimization |
+| `GROQ_API_KEY` | API key for Groq AI integration |
 
-## 12. Development Guidelines
+The frontend separately uses `VITE_API_BASE_URL` to connect to the backend.
 
-- Follow modular coding practices.
-- Keep API routes separate from business logic.
-- Keep data processing inside `data_engine/`.
-- Keep AI logic inside `ai_assistant/`.
-- Use meaningful function and variable names.
-- Handle exceptions properly.
-- Never expose API keys or private data.
-- Test API endpoints before pushing changes.
-- Follow the team's GitHub branch and commit conventions.
+## Security Considerations
 
-## 13. Conclusion
+- Keep API keys and credentials in environment variables.
+- Validate uploaded file formats and content.
+- Avoid exposing sensitive dataset information.
+- Configure CORS for trusted frontend origins.
+- Apply upload-size limits and API rate limiting.
+- Implement authentication and dataset access control before supporting multiple users.
 
-DataMind-AI's backend provides the core functionality required for an automated data analysis platform.
+For vulnerability reporting, refer to [SECURITY.md](SECURITY.md).
 
-Its modular architecture separates file processing, data analysis, visualization, and AI functionality, making it easier to maintain, test, and extend as the project grows.
+## Deployment
+
+The current deployment uses:
+
+| Component | Platform |
+|---|---|
+| Backend | Render |
+| Frontend | Vercel |
+
+**Production Backend:**
+
+https://deepmind-ai-backend.onrender.com/
+
+## Future Improvements
+
+- Persistent dataset storage.
+- User authentication and authorization.
+- Dataset ownership and access control.
+- Improved error handling and logging.
+- Background processing for large datasets.
+- API rate limiting.
+- Automated backend testing.
+- Scalable deployment architecture.
+
+---
+
+**DataMind.Ai — Backend**
+
+*Upload • Analyze • Discover*
