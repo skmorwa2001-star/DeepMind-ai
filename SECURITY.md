@@ -1,106 +1,182 @@
-# Security Policy
+# 🔐 Security Policy — DataMind.Ai
 
-## DataMind-AI
+At **DataMind.Ai**, security and responsible data handling are important priorities.
 
-DataMind-AI is an AI-powered data analysis platform that allows users to upload datasets, generate visualizations, receive AI-powered insights, and interact with their data using natural language.
+We appreciate security researchers, developers, and community members who help us identify and report vulnerabilities.
 
-We take application security, data privacy, and responsible handling of user information seriously.
+This document explains our supported versions, vulnerability reporting process, and security guidelines.
 
-## 1. Supported Versions
+---
 
-Security updates are provided for the latest development version.
+## 📌 Supported Versions
 
-| Version | Supported |
+Security updates are provided for the latest actively maintained version of DataMind.Ai.
+
+| Version | Security Support |
 |---|---|
-| Latest version | Yes |
-| Older versions | No |
+| Latest `main` branch | Supported |
+| Older versions | Not guaranteed |
 
-## 2. Reporting a Vulnerability
+---
 
-If you discover a security vulnerability in DataMind-AI, please report it responsibly.
+## 🚨 Reporting a Security Vulnerability
 
-- Do not publicly disclose vulnerabilities before they are addressed.
-- Do not exploit vulnerabilities or access other users' data.
-- Provide clear steps to reproduce the issue.
-- Include relevant logs or screenshots without exposing sensitive information.
+If you discover a security vulnerability, please report it responsibly.
 
-**Contact:** skmorwa2001@gmail.com
+**Please do not disclose security vulnerabilities through public GitHub issues or pull requests.**
 
-## 3. API Key Protection
+Instead, use GitHub's private vulnerability reporting feature:
 
-- Never commit API keys, tokens, or passwords to GitHub.
-- Store sensitive credentials in environment variables.
-- Keep `.env` files excluded from version control.
-- Use `.env.example` with placeholder values only.
+[Report a Vulnerability](https://github.com/skmorwa2001-star/DeepMind-ai/security/advisories/new)
+
+When submitting a report, include:
+
+- A clear description of the vulnerability.
+- Steps to reproduce the issue.
+- Potential security impact.
+- Affected components or endpoints.
+- Relevant screenshots or logs, with sensitive information removed.
+- Suggested mitigation, if available.
+
+Please avoid accessing, modifying, or downloading other users' data while investigating a vulnerability.
+
+---
+
+## 🔑 API Keys & Secrets Management
+
+DataMind.Ai uses external AI services and environment variables.
+
+Follow these rules:
+
+- Never commit API keys or passwords to GitHub.
+- Store backend credentials in environment variables.
+- Keep `.env` files out of version control.
+- Never expose `GROQ_API_KEY` in frontend code.
+- Do not hardcode credentials in source files.
 - Rotate credentials immediately if they are accidentally exposed.
-- Never expose backend API keys in frontend code.
-
-## 4. Environment Variables
-
-Sensitive configuration should be stored in environment variables.
+- Use separate credentials for development and production.
 
 Example:
 
 ```env
-GROQ_API_KEY=your_api_key_here
+GROQ_API_KEY=your_secret_api_key
 ```
 
-Never use real credentials in documentation, source code, screenshots, or public repositories.
+For production, configure secrets through the hosting provider's environment settings.
 
-## 5. File Upload Security
-
-DataMind-AI supports CSV and Excel dataset uploads.
-
-Security considerations:
-
-- Restrict uploads to supported file formats.
-- Validate uploaded file extensions and contents.
-- Apply reasonable file-size limits.
-- Handle malformed or corrupted files safely.
-- Avoid executing uploaded file contents as code.
-- Do not trust filenames or MIME types alone.
-- Avoid exposing internal server errors to users.
-
-## 6. Dataset Privacy
-
-- Treat uploaded datasets as potentially sensitive.
-- Do not expose uploaded data to unauthorized users.
-- Avoid logging complete datasets or confidential records.
-- Do not upload personal or confidential information to public repositories.
-- Inform users when their data is processed by external AI services.
-
-## 7. API Security
-
-- Validate incoming API requests.
-- Handle exceptions without exposing internal implementation details.
-- Configure CORS for trusted frontend origins.
-- Apply authentication and authorization before exposing private user datasets.
-- Consider rate limiting to reduce API abuse.
-
-## 8. Dependency Security
-
-- Keep Python and Node.js dependencies updated.
-- Review third-party packages before installation.
-- Remove unused dependencies.
-- Monitor known vulnerabilities in project dependencies.
-
-## 9. Git and Repository Security
-
-Never commit:
-
-- `.env` files
-- API keys and access tokens
-- `.venv/`
-- `node_modules/`
-- Private datasets
-- Passwords or database credentials
-
-Review changes before pushing them to the public repository.
-
-## 10. Disclaimer
-
-DataMind-AI is an evolving project. Although reasonable security practices are followed during development, the application should not be considered production-secure until appropriate security testing, authentication, authorization, and data-protection controls have been implemented.
+**Important:** Variables prefixed with `VITE_` are exposed to browser-side code. Never store private credentials in them.
 
 ---
 
-**Maintained by:** DataMind-AI Development Team
+## 📂 Dataset & File Upload Security
+
+DataMind.Ai allows users to upload CSV and Excel datasets.
+
+Contributors should follow these practices:
+
+- Validate uploaded file extensions and content.
+- Set reasonable upload size limits.
+- Handle malformed or corrupted files safely.
+- Avoid trusting filenames supplied by users.
+- Prevent path traversal and unsafe file access.
+- Avoid executing uploaded file contents as code.
+- Do not expose uploaded datasets through public URLs.
+- Avoid logging sensitive dataset information.
+- Clean up temporary files when they are no longer needed.
+
+Uploaded datasets may contain personal or confidential information. Handle them responsibly.
+
+---
+
+## 🌐 API Security
+
+All backend API changes should consider:
+
+- Input validation.
+- Safe error handling.
+- Appropriate CORS configuration.
+- Protection against unauthorized access.
+- Request size limits.
+- Rate limiting where appropriate.
+- Secure handling of external API responses.
+- Avoiding unnecessary exposure of internal errors.
+
+Do not expose internal stack traces, API credentials, or sensitive application information in API responses.
+
+---
+
+## 🤖 AI Integration Security
+
+DataMind.Ai uses AI services to generate insights and answer dataset-related questions.
+
+Contributors should:
+
+- Treat uploaded dataset content as untrusted input.
+- Avoid allowing dataset text to override system instructions.
+- Validate AI-generated output before presenting it as factual.
+- Never expose API keys in AI prompts or responses.
+- Avoid sending sensitive information to external AI providers without appropriate user consent.
+- Handle external AI service failures safely.
+
+AI-generated responses should not be treated as guaranteed accurate results.
+
+---
+
+## 🛡️ Frontend Security
+
+Frontend contributors should:
+
+- Avoid exposing private environment variables.
+- Validate user inputs.
+- Avoid unsafe HTML rendering.
+- Never store API secrets in browser storage.
+- Handle API errors without exposing sensitive information.
+- Keep dependencies updated.
+- Review third-party packages before adding them.
+
+---
+
+## 🔍 Responsible Disclosure
+
+We request that security researchers:
+
+1. Act in good faith.
+2. Avoid accessing or modifying other users' information.
+3. Do not disrupt production services.
+4. Do not publicly disclose vulnerabilities before maintainers have had a reasonable opportunity to investigate.
+5. Provide sufficient information to reproduce the issue safely.
+
+We appreciate responsible security research and collaboration.
+
+---
+
+## 📋 Security Checklist for Contributors
+
+Before submitting a Pull Request:
+
+- [ ] No API keys, passwords, or credentials are included.
+- [ ] `.env` files are not committed.
+- [ ] User inputs are validated.
+- [ ] Uploaded files are handled safely.
+- [ ] Errors do not expose sensitive information.
+- [ ] No unnecessary sensitive data is logged.
+- [ ] Dependencies are reviewed.
+- [ ] Security implications of changes have been considered.
+
+---
+
+## 📜 Contact
+
+For security-related concerns, use GitHub Private Vulnerability Reporting:
+
+[DataMind.Ai Security Advisories](https://github.com/skmorwa2001-star/DeepMind-ai/security/advisories)
+
+For general project questions, use GitHub Discussions or Issues.
+
+---
+
+**DataMind.Ai**
+
+*Upload • Analyze • Discover*
+
+Building smarter data analysis with security in mind.
