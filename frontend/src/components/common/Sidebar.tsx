@@ -28,9 +28,7 @@ const Sidebar = ({ onClose }: SidebarProps) => {
 
       {/* Brand */}
       <div className="flex h-16 shrink-0 items-center gap-3 border-b border-slate-800 px-5">
-        <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-600 text-white">
-          <BarChart3 size={20} strokeWidth={2} />
-        </div>
+        <img src="/logo-mark.png" alt="" className="h-9 w-9 rounded-lg bg-white" />
 
         <div>
           <h1 className="text-base font-semibold tracking-tight text-white">

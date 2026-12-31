@@ -1,5 +1,10 @@
 
+from dotenv import load_dotenv
 from fastapi import FastAPI
+
+load_dotenv()
+
+from backend.security import guard
 from backend.routes.upload import router as upload_router
 from backend.routes.dataset import router as dataset_router
 from backend.routes.analysis import router as analysis_router
@@ -14,12 +19,16 @@ app = FastAPI(
     version="1.0.0"
 )
 
+# Added before CORS so that error responses still get CORS headers
+app.middleware("http")(guard)
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
         "http://localhost:5173",
         "http://127.0.0.1:5173",
         "https://deepmind-ai-frontend-git-main-skmorwa2001-star.vercel.app",
+        "https://deepmind-ai-frontend.vercel.app",
     ],
     allow_credentials=True,
     allow_methods=["*"],

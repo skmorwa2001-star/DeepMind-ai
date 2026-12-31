@@ -17,7 +17,7 @@ const DashboardLayout = () => {
     <div className="flex min-h-screen bg-slate-50">
 
       {/* Desktop Sidebar */}
-      <div className="hidden lg:block">
+      <div className="sticky top-0 hidden h-screen lg:block">
         <Sidebar />
       </div>
 

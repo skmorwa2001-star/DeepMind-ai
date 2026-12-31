@@ -113,156 +113,145 @@ def get_group_analysis(
     }
 
 
-def answer_data_question(df, question):
+ALIASES = {
+    "sales": ["sales", "revenue", "turnover"],
+    "profit": ["profit", "earnings"],
+    "quantity": ["quantity", "qty", "units"],
+    "marks": ["marks", "score", "grade"],
+    "ship mode": ["ship mode", "shipmode"],
+    "sub category": ["sub category", "subcategory"],
+}
 
-    question = question.lower()
 
-    numerical_columns = df.select_dtypes(
-        include="number"
-    ).columns.tolist()
+def normalize(text):
+    return " ".join(str(text).lower().replace("_", " ").replace("-", " ").split())
 
-    # Find a numerical column from the user's question
-    def find_metric_column():
 
-        metric_aliases = {
-            "sales": ["sales", "revenue", "turnover"],
-            "profit": ["profit", "earnings"],
-            "quantity": ["quantity", "qty", "units"],
-            "marks": ["marks", "score", "scores", "grade"],
-            "discount": ["discount"],
-            "age": ["age"],
-            "fare": ["fare"]
-        }
+def has(text, *phrases):
+    """Whole-word match, so 'age' does not match 'average'."""
+    for phrase in phrases:
+        forms = [re.escape(phrase) + "(?:s|es)?"]
+        if phrase.endswith("y"):
+            forms.append(re.escape(phrase[:-1]) + "ies")
+        if re.search(rf"(?<!\w)(?:{'|'.join(forms)})(?!\w)", text):
+            return True
+    return False
 
-        for column in numerical_columns:
-            column_name = column.lower().replace("_", " ").strip()
 
-            if column_name in question:
+def find_column(question, columns):
+    """Longest column name first, so 'sub category' beats 'category'."""
+    ordered = sorted(columns, key=lambda c: len(normalize(c)), reverse=True)
+
+    for column in ordered:
+        if has(question, normalize(column)):
+            return column
+
+    for column in ordered:
+        name = normalize(column)
+        for key, words in ALIASES.items():
+            if (has(name, key, *words)) and has(question, *words):
                 return column
 
-        for metric, aliases in metric_aliases.items():
-            if any(alias in question for alias in aliases):
-                for column in numerical_columns:
-                    column_name = column.lower().replace("_", " ").strip()
+    # 'product' should find 'Product Name'
+    for column in ordered:
+        name = normalize(column)
+        if name.endswith(" name") and has(question, name[:-5]):
+            return column
 
-                    if metric in column_name or any(
-                        alias in column_name for alias in aliases
-                    ):
-                        return column
+    return None
 
-        return None
 
-    # Find grouping column
-    def find_group_column():
+def find_filters(question, df, columns):
+    """Match category values named in the question, e.g. 'in North'."""
+    filters = {}
+    for column in columns:
+        values = df[column].dropna().unique()
+        if len(values) > 50:
+            continue
+        found = [
+            v for v in values
+            if len(normalize(v)) >= 3 and has(question, normalize(v))
+        ]
+        if found:
+            filters[column] = found
+    return filters
 
-        group_aliases = {
-            "category": ["category"],
-            "region": ["region"],
-            "product": ["product name", "product"],
-            "segment": ["segment"],
-            "state": ["state"],
-            "city": ["city"],
-            "sub-category": ["sub-category", "subcategory"],
-            "ship mode": ["ship mode", "shipmode"]
-        }
 
-        for group_type, aliases in group_aliases.items():
+def answer_data_question(df, question):
+    question = normalize(question)
 
-            if not any(alias in question for alias in aliases):
-                continue
-
-            for alias in aliases:
-                for column in df.columns:
-                    normalized = str(column).lower().replace("_", " ").strip()
-
-                    if normalized == alias:
-                        return column
-
-            # Fallback for columns with longer names
-            for alias in aliases:
-                for column in df.columns:
-                    normalized = str(column).lower().replace("_", " ").strip()
-
-                    if alias in normalized:
-                        return column
-
-        return None
-
-    # Detect aggregation questions
-    group_column = find_group_column()
-    metric_column = find_metric_column()
-
-    if group_column and metric_column:
-
-        aggregation = "mean" if any(
-            word in question for word in ["average", "mean"]
-        ) else "sum"
-
-        top_match = re.search(r"top\s+(\d+)", question)
-
-        top_n = int(top_match.group(1)) if top_match else None
-
-        wants_highest = any(
-            word in question
-            for word in ["highest", "maximum", "most", "top", "best"]
-        )
-
-        wants_lowest = any(
-            word in question
-            for word in ["lowest", "minimum", "least", "worst"]
-        )
-
-        # Return the highest or lowest group when requested
-        if wants_highest and top_n is None:
-            top_n = 1
-
-        elif wants_lowest and top_n is None:
-            top_n = 1
-
-        ascending = wants_lowest and not wants_highest
-
-        return get_group_analysis(
-            df,
-            group_column,
-            metric_column,
-            aggregation=aggregation,
-            top_n=top_n,
-            ascending=ascending
-        )
-
-    # Existing individual-record questions
-    if any(word in question for word in ["highest", "maximum", "top"]):
-        for column in numerical_columns:
-            if column.lower() in question:
-                return get_highest_record(df, column)
-
-    if any(word in question for word in ["lowest", "minimum"]):
-        for column in numerical_columns:
-            if column.lower() in question:
-                return get_lowest_record(df, column)
-
-    if "average" in question or "mean" in question:
-        for column in numerical_columns:
-            if column.lower() in question:
-                return get_numerical_summary(df, column)
-
-    if "missing" in question:
-        return {
-            "missing_values": {
-                key: int(value)
-                for key, value in df.isnull().sum().to_dict().items()
-            }
-        }
-
-    if "duplicate" in question:
+    if has(question, "how many row", "number of row"):
+        return {"total_rows": len(df)}
+    if has(question, "how many column", "number of column"):
+        return {"total_columns": len(df.columns)}
+    if has(question, "missing"):
+        return {"missing_values": {k: int(v) for k, v in df.isnull().sum().items()}}
+    if has(question, "duplicate"):
         return {"duplicate_rows": int(df.duplicated().sum())}
 
-    if "how many rows" in question:
-        return {"total_rows": len(df)}
+    if has(question, "not", "except", "excluding", "without"):
+        return {"message": "Exclusions are not supported yet."}
 
-    if "how many columns" in question:
-        return {"total_columns": len(df.columns)}
+    numeric = df.select_dtypes(include="number").columns.tolist()
+    text = [c for c in df.columns if c not in numeric]
+
+    metric = find_column(question, numeric)
+    group = find_column(question, text)
+
+    filters = find_filters(question, df, text)
+    for column, values in filters.items():
+        df = df[df[column].isin(values)]
+
+    top = re.search(r"\btop (\d+)\b", question)
+    top_n = int(top.group(1)) if top else None
+    highest = has(question, "highest", "maximum", "most", "top", "best", "max")
+    lowest = has(question, "lowest", "minimum", "least", "worst", "min")
+    average = has(question, "average", "mean", "avg")
+    total = has(question, "total", "sum")
+    counting = has(question, "count", "how many", "number of")
+    # 'how many units' means add up the quantities, not count the rows
+    if metric and has(normalize(metric), *ALIASES["quantity"]):
+        total, counting = total or counting, False
+
+    def with_filters(result):
+        if filters:
+            result["filters"] = {c: [str(v) for v in vals] for c, vals in filters.items()}
+        return result
+
+    if group and (metric or counting):
+        if highest or lowest:
+            top_n = top_n or 1
+        ascending = lowest and not highest
+
+        if counting and not total:
+            counts = df.groupby(group).size().sort_values(ascending=ascending)
+            if top_n:
+                counts = counts.head(top_n)
+            return with_filters({
+                "group_column": group,
+                "aggregation": "count",
+                "results": [{"group": str(g), "value": int(v)} for g, v in counts.items()],
+            })
+
+        return with_filters(get_group_analysis(
+            df, group, metric, "mean" if average else "sum", top_n, ascending
+        ))
+
+    if counting and filters and not metric:
+        return with_filters({"matching_rows": len(df)})
+
+    if metric:
+        if average or total:
+            return with_filters(get_numerical_summary(df, metric))
+        if top_n:
+            rows = df.nlargest(top_n, metric)
+            return with_filters({"records": rows.astype(object).where(rows.notna(), None).to_dict("records")})
+        if highest:
+            return with_filters(get_highest_record(df, metric))
+        if lowest:
+            return with_filters(get_lowest_record(df, metric))
 
     return {
-        "message": "Question not understood. Please mention an operation, metric, and grouping column where applicable."
+        "message": "Question not understood. Please mention an operation and a column.",
+        "numerical_columns": [str(c) for c in numeric],
     }

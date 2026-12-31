@@ -1,6 +1,7 @@
 
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 
+import AuthGate from "./components/common/AuthGate";
 import DashboardLayout from "./layouts/DashboardLayout";
 
 import Dashboard from "./pages/Dashboard";
@@ -15,6 +16,7 @@ import { DatasetProvider } from "./context/DatasetContext";
 
 function App() {
   return (
+    <AuthGate>
     <DatasetProvider>
       <BrowserRouter>
         <Routes>
@@ -30,6 +32,7 @@ function App() {
         </Routes>
       </BrowserRouter>
     </DatasetProvider>
+    </AuthGate>
   );
 }
 
