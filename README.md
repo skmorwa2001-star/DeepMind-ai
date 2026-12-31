@@ -1,21 +1,16 @@
-<p align="center">
-  <img src="assets/datamind-logo.png" alt="DataMind.Ai Logo" width="200">
+ <p align="center">
+  <img src="assets/datamind-logo.png" alt="DataMind.Ai Logo" width="350">
 </p>
 
-<h1 align="center">DataMind.Ai</h1>
-
 <p align="center">
-  Upload • Analyze • Discover
+  <strong>AI-powered data analysis, visualization, and intelligent insights.</strong>
 </p>
 
-![DataMind.Ai Logo](assets/datamind-logo.png)
-
-
-**DataMind.Ai** is an AI-powered data analysis platform that transforms raw datasets into meaningful insights. Upload CSV or Excel files, explore statistical summaries, visualize data, and ask questions about your dataset using natural language.
-
-Our goal is to make data analysis simpler, faster, and more accessible.
-
-[🌐 Live Demo](https://deepmind-ai-frontend-git-main-skmorwa2001-star.vercel.app/) · [📂 GitHub Repository](https://github.com/skmorwa2001-star/DeepMind-ai)
+<p align="center">
+  <a href="https://deepmind-ai-frontend-git-main-skmorwa2001-star.vercel.app/">🌐 Live Demo</a>
+  &nbsp; · &nbsp;
+  <a href="https://github.com/skmorwa2001-star/DeepMind-ai">📂 GitHub Repository</a>
+</p>
 
 ---
 
