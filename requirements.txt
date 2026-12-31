@@ -9,4 +9,3 @@ python-dotenv
 xlrd
 PyJWT[crypto]
 supabase
-@supabase/supabase-js
