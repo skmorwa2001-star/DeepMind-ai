@@ -2,8 +2,6 @@
 import {
   Database,
   BarChart3,
-  BrainCircuit,
-  MessageSquare,
   UploadCloud,
   FileSpreadsheet,
   ArrowRight,
@@ -19,28 +17,22 @@ const Dashboard = () => {
 
   const stats = [
     {
-      title: "Total Datasets",
-      value: dataset ? "1" : "0",
-      description: "Uploaded in this session",
-      icon: Database,
-    },
-    {
-      title: "Total Records",
-      value: dataset ? dataset.total_rows.toLocaleString() : "0",
-      description: "Records in current dataset",
+      title: "Records",
+      value: dataset ? dataset.total_rows.toLocaleString() : "—",
+      description: "Rows in current dataset",
       icon: BarChart3,
     },
     {
-      title: "Total Columns",
-      value: dataset ? dataset.total_columns.toString() : "0",
-      description: "Columns in current dataset",
-      icon: BrainCircuit,
+      title: "Columns",
+      value: dataset ? dataset.total_columns.toString() : "—",
+      description: "Fields in current dataset",
+      icon: Database,
     },
     {
-      title: "AI Insights",
-      value: "—",
-      description: "Insights generated",
-      icon: MessageSquare,
+      title: "File type",
+      value: dataset ? dataset.filename.split(".").pop()!.toUpperCase() : "—",
+      description: "Format of current dataset",
+      icon: FileSpreadsheet,
     },
   ];
 
@@ -91,10 +83,10 @@ const Dashboard = () => {
       {/* Statistics */}
       <section>
         <h2 className="mb-3 text-sm font-semibold text-slate-800">
-          Workspace Overview
+          Dataset Overview
         </h2>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {stats.map((stat) => {
             const Icon = stat.icon;
 

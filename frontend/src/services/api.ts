@@ -1,5 +1,6 @@
 
 import axios from "axios";
+import { supabase } from "./supabase";
 
 import type {
   DatasetUploadResponse,
@@ -16,6 +17,23 @@ const API_BASE_URL =
 
 const api = axios.create({
   baseURL: API_BASE_URL,
+});
+
+api.interceptors.request.use(async (config) => {
+  const { data } = await supabase.auth.getSession();
+  const token = data.session?.access_token;
+  if (token) config.headers.set("Authorization", `Bearer ${token}`);
+  return config;
+});
+
+api.interceptors.response.use(undefined, async (error) => {
+  const { response } = error;
+
+  if (response?.status === 404 && response.data?.detail === "Dataset not found") {
+    window.dispatchEvent(new Event("datamind:dataset-expired"));
+  }
+
+  return Promise.reject(error);
 });
 
 export const uploadDataset = async (

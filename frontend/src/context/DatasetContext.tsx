@@ -55,6 +55,12 @@ export const DatasetProvider = ({
     useState<DatasetUploadResponse | null>(getSavedDataset);
 
   useEffect(() => {
+    const clear = () => setDataset(null);
+    window.addEventListener("datamind:dataset-expired", clear);
+    return () => window.removeEventListener("datamind:dataset-expired", clear);
+  }, []);
+
+  useEffect(() => {
     try {
       if (dataset) {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(dataset));

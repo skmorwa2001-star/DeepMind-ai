@@ -25,7 +25,8 @@ async def upload_dataset(file: UploadFile = File(...)):
 
     dataset_id = str(uuid.uuid4())
 
-    save_dataset(dataset_id, file.filename, df)
+    file.file.seek(0)
+    save_dataset(dataset_id, file.filename, file.file.read())
 
     return {
         "message": "Dataset uploaded successfully",
